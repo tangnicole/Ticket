@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Booking Experience</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e24;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        /* Screen / Stage Indicator */
+        .screen {
+            background-color: #fff;
+            height: 8px;
+            width: 300px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(255, 255, 255, 0.7);
+            border-radius: 5px;
+        }
+
+        /* Seating Container */
+        .seating-container {
+            margin-bottom: 30px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+        }
+
+        .seat {
+            background-color: #444451;
+            height: 26px;
+            width: 32px;
+            margin: 6px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .seat:hover {
+            transform: scale(1.2);
+        }
+
+        /* Seat States */
+        .seat.selected {
+            background-color: #00adb5;
+        }
+
+        .seat.occupied {
+            background-color: #ff2e63;
+            cursor: not-allowed;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            list-style-type: none;
+            padding: 0;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .legend li {
+            display: flex;
+            align-items: center;
+            margin: 0 10px;
+            font-size: 0.9rem;
+        }
+
+        .legend .seat {
+            cursor: default;
+            margin-right: 5px;
+        }
+
+        .legend .seat:hover {
+            transform: none;
+        }
+
+        /* Summary & Button */
+        .summary-text {
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+
+        .summary-text span {
+            color: #00adb5;
+            font-weight: bold;
+        }
+
+        .btn-checkout {
+            background-color: #00adb5;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn-checkout:button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🍿 Select Your Seats</h2>
+
+    <div class="screen"></div>
+
+    <div class="seating-container" id="seatingContainer">
+        <div class="row">
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat occupied"></div>
+            <div class="seat"></div>
+        </div>
+        <div class="row">
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat occupied"></div>
+        </div>
+        <div class="row">
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat"></div>
+        </div>
+    </div>
+
+    <ul class="legend">
+        <li><div class="seat"></div> Available</li>
+        <li><div class="seat selected"></div> Selected</li>
+        <li><div class="seat occupied"></div> Sold Out</li>
+    </ul>
+
+    <p class="summary-text">
+        You have selected <span id="count">0</span> seats for a total price of $<span id="total">0</span>
+    </p>
+
+    <button class="btn-checkout" id="checkoutBtn">Book Tickets Now</button>
+
+    <script>
+        const container = document.getElementById('seatingContainer');
+        const count = document.getElementById('count');
+        const total = document.getElementById('total');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+
+        // Ticket Price configuration
+        const ticketPrice = 12; 
+
+        // Update total and count values
+        function updateSelectedCount() {
+            const selectedSeats = document.querySelectorAll('.row .seat.selected');
+            const selectedSeatsCount = selectedSeats.length;
+
+            count.innerText = selectedSeatsCount;
+            total.innerText = selectedSeatsCount * ticketPrice;
+        }
+
+        // Seat click event listener
+        container.addEventListener('click', (e) => {
+            // Ensure the click is on a seat and it's not already occupied
+            if (e.target.classList.contains('seat') && !e.target.classList.contains('occupied')) {
+                e.target.classList.toggle('selected');
+                updateSelectedCount();
+            }
+        });
+
+        // Checkout Button logic
+        checkoutBtn.addEventListener('click', () => {
+            const selectedSeatsCount = document.querySelectorAll('.row .seat.selected').length;
+            
+            if (selectedSeatsCount > 0) {
+                alert(`🎉 Success! You booked ${selectedSeatsCount} tickets. Enjoy your show!`);
+                
+                // Turn selected seats into occupied seats after booking
+                const selectedSeats = document.querySelectorAll('.row .seat.selected');
+                selectedSeats.forEach(seat => {
+                    seat.classList.remove('selected');
+                    seat.classList.add('occupied');
+                });
+                
+                // Reset counter
+                updateSelectedCount();
+            } else {
+                alert('❌ Please select at least one seat before checking out.');
+            }
+        });
+    </script>
+</body>
+</html>
